@@ -11,7 +11,8 @@ No administrator privileges, third-party dependencies or background services are
 - Remove empty subdirectories.
 - Automatically resolve duplicate filenames with `(1)`, `(2)`, etc.
 - Single-level global undo for rename and move operations.
-- Silent execution with error dialogs only.
+- A dismissible progress dialog that closes automatically once the action finishes and the dialog has been visible for at least two seconds.
+- File Explorer refreshes affected folders when the action finishes.
 - No previews, confirmation dialogs or success notifications.
 
 ## Requirements
@@ -28,7 +29,7 @@ Get-ChildItem -Filter *.ps1 | Unblock-File
 powershell.exe -ExecutionPolicy Bypass -File .\Install.ps1
 ```
 
-The installer copies the application script into `%LOCALAPPDATA%\FileUtilities` and registers the context menu for the current Windows user. Re-running the installer updates the existing registration and preserves undo history.
+The installer copies the application script and Explorer refresh source into `%LOCALAPPDATA%\FileUtilities` and registers the context menu for the current Windows user. Re-running the installer updates the existing registration and preserves undo history.
 
 ### Execution policy
 
@@ -63,7 +64,7 @@ File Utilities
 └── Undo Last File Operation
 ```
 
-Commands execute immediately. Rename operations include files in the current directory and its subdirectories. Hidden files and directories are not normally enumerated; symbolic links and junctions encountered during traversal are skipped.
+Commands execute immediately. You can dismiss the progress dialog while the action continues. Rename operations include files in the current directory and its subdirectories. Hidden files and directories are not normally enumerated; symbolic links and junctions encountered during traversal are skipped.
 
 ### Rename formats
 
@@ -111,10 +112,11 @@ FileUtilities/
 ├── Install.ps1
 ├── Uninstall.ps1
 ├── FileUtilities.ps1
+├── ExplorerRefresh.cs
 └── README.md
 ```
 
-The installed directory contains `FileUtilities.ps1` and, after a successful file operation, `History.json`. A named mutex prevents concurrent operations in the same Windows session for the current user.
+The installed directory contains `FileUtilities.ps1`, `ExplorerRefresh.cs` and, after a successful file operation, `History.json`. A named mutex prevents concurrent operations in the same Windows session for the current user.
 
 ## Uninstallation
 
@@ -128,5 +130,5 @@ This removes the context menu registration while preserving the installed script
 
 - Commands run immediately and recursively; test on disposable files first.
 - Undo is not a backup and only covers the latest recorded rename or move batch.
-- Errors are displayed in a Windows dialog; successful operations run silently.
+- Errors are displayed in a Windows dialog after the progress dialog closes.
 - Windows Explorer integration has not been runtime-verified in the development environment.

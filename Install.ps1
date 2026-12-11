@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $InstallPath = Join-Path $env:LOCALAPPDATA 'FileUtilities'
 New-Item -ItemType Directory -Path $InstallPath -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ExplorerRefresh.cs') -Destination $InstallPath -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'FileUtilities.ps1') -Destination $InstallPath -Force
 $Script = Join-Path $InstallPath 'FileUtilities.ps1'
 $Root = 'HKCU:\Software\Classes\Directory\Background\shell\FileUtilities'
